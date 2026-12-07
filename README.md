@@ -18,12 +18,12 @@ npm link
 ## Usage
 
 ```
-MODRINTH_TOKEN=[token] modrinth-bump [username] [current version] [new version]
+MODRINTH_TOKEN=[token] modrinth-bump [user] [current version] [new version]
 ```
 
 You must provide a modrinth token with scope `Write versions` in the environment variable `MODRINTH_TOKEN`. You may also provide this in a `.env` file located in the current directory or the repository root.
 
-- `username`: Your Modrinth username
+- `user`: Your Modrinth username or id
 - `current version`: The target version to search for
 - `new version`: The new version to add as supported
 
@@ -36,4 +36,5 @@ modrinth-bump ThePotatoArchivist 26.4 26.4.1
 ## Limitations
 
 - Only works for projects you are an owner/collaborator of
+    - You can put someone else's username if you have version write permissions
 - If you have more than 150 projects, you may exceed the Modrinth API ratelimit
