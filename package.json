@@ -1,9 +1,11 @@
 {
   "name": "modrinth-bump",
   "version": "1.0.0",
-  "description": "",
+  "description": "Script to bump supported game versions for modrinth projects",
   "keywords": [
-    "modrinth"
+    "modrinth",
+    "minecraft",
+    "minecraft mod"
   ],
   "license": "MIT",
   "author": "ThePotatoArchivist",
