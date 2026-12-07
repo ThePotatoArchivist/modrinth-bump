@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { configDotenv } from 'dotenv'
-import { AuthFeature, GenericModrinthClient } from '@modrinth/api-client'
+import { AuthFeature, GenericModrinthClient, ModrinthServerError } from '@modrinth/api-client'
 import path from 'path'
 
 configDotenv({ quiet: true })
@@ -26,27 +26,30 @@ const client = new GenericModrinthClient({
 	features: [new AuthFeature({ token })],
 })
 
-const projects = await client.labrinth.projects_v2.search({
-    facets: [
-        [`versions:${currentVersion}`],
-        ['project_type:mod'],
-        [`author:${username}`]
-    ],
-    limit: 100,
-})
+const projects = await client.labrinth.users_v2.getProjects(username)
 
-const projectVersions = (await Promise.all(projects.hits.map(project => client.labrinth.versions_v2.getProjectVersions(project.project_id, {
+const projectVersions = (await Promise.all(projects.map(project => client.labrinth.versions_v2.getProjectVersions(project.id, {
     game_versions: [currentVersion],
     limit: 1,
 }))))
     .map(([first]) => first)
     .filter(version => version !== undefined)
 
+let count = 0
 for (const version of projectVersions) {
     console.log(`Bumping ${version.name}`)
-    await client.labrinth.versions_v3.modifyVersion(version.id, {
-        game_versions: [...version.game_versions, newVersion]
-    })
+    try {
+        await client.labrinth.versions_v3.modifyVersion(version.id, {
+            game_versions: [...version.game_versions, newVersion]
+        })
+    } catch(e) {
+        if (e instanceof ModrinthServerError && e.statusCode == 401) {
+            console.error(e.message)
+            continue
+        }
+        throw e
+    }
+    count++
 }
 
-console.log(`Bumped ${projectVersions.length} versions`)
+console.log(`Bumped ${count} versions`)
