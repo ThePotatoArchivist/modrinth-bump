@@ -2,8 +2,10 @@
 
 import { configDotenv } from 'dotenv'
 import { AuthFeature, GenericModrinthClient } from '@modrinth/api-client'
+import path from 'path'
 
-configDotenv()
+configDotenv({ quiet: true })
+configDotenv({ quiet: true, path: path.join(path.dirname(process.argv[1]), '.env') })
 const token = process.env.MODRINTH_TOKEN
 const username = process.argv[2]
 const currentVersion = process.argv[3]
