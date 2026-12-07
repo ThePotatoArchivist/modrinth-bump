@@ -1,6 +1,6 @@
 {
   "name": "modrinth-bump",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Script to bump supported game versions for modrinth projects",
   "keywords": [
     "modrinth",
