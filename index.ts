@@ -43,11 +43,10 @@ for (const version of projectVersions) {
             game_versions: [...version.game_versions, newVersion]
         })
     } catch(e) {
-        if (e instanceof ModrinthServerError && e.statusCode == 401) {
-            console.error(e.message)
-            continue
-        }
-        throw e
+        if (!(e instanceof ModrinthServerError) || e.statusCode != 401)
+            throw e
+        console.error(e.message)
+        continue
     }
     count++
 }
