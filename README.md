@@ -35,7 +35,5 @@ modrinth-bump ThePotatoArchivist 26.4 26.4.1
 
 ## Limitations
 
-- Only works for projects you own
-- Not designed to work for users with more than 100 projects
+- Only works for projects you are an owner/collaborator of
 - If you have more than 150 projects, you may exceed the Modrinth API ratelimit
-    - Not an issue due to the above note
