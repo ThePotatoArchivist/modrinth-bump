@@ -2,7 +2,7 @@
 
 This is a small script to bump the supported game version of many modrinth projects.
 
-For example, when 26.1.2 releases, you can use this script to mark every project that supports 26.1.1 as supporting 26.1.2 as well.
+For example, when 26.4.1 releases, you can use this script to mark every project that supports 26.4 as supporting 26.4.1 as well.
 
 ## Installation
 
