@@ -3,9 +3,10 @@
 import { configDotenv } from 'dotenv'
 import { AuthFeature, GenericModrinthClient, ModrinthServerError, type Labrinth } from '@modrinth/api-client'
 import path from 'path'
+import { realpathSync } from 'fs'
 
 configDotenv({ quiet: true })
-configDotenv({ quiet: true, path: path.join(path.dirname(process.argv[1]), '.env') })
+configDotenv({ quiet: true, path: path.join(path.dirname(realpathSync(process.argv[1])), '.env') })
 const token = process.env.MODRINTH_TOKEN
 const username = process.argv[2]
 const currentVersion = process.argv[3]
