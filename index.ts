@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { configDotenv } from 'dotenv'
-import { AuthFeature, GenericModrinthClient, ModrinthServerError } from '@modrinth/api-client'
+import { AuthFeature, GenericModrinthClient, ModrinthServerError, type Labrinth } from '@modrinth/api-client'
 import path from 'path'
 
 configDotenv({ quiet: true })
@@ -30,10 +30,17 @@ const projects = await client.labrinth.users_v2.getProjects(username)
 
 const projectVersions = (await Promise.all(projects.map(project => client.labrinth.versions_v2.getProjectVersions(project.id, {
     game_versions: [currentVersion],
-    limit: 1,
 }))))
-    .map(([first]) => first)
-    .filter(version => version !== undefined)
+    .values()
+    .flatMap(versions => {
+        var byLoader: Record<string, Labrinth.Versions.v2.Version> = {}
+        for (const version of versions)
+            for (const loader of version.loaders)
+                if (!(loader in byLoader))
+                    byLoader[loader] = version
+        return new Set(Object.values(byLoader))
+    })
+    .toArray()
 
 let count = 0
 for (const version of projectVersions) {
@@ -43,7 +50,7 @@ for (const version of projectVersions) {
             game_versions: [...version.game_versions, newVersion]
         })
     } catch(e) {
-        if (!(e instanceof ModrinthServerError) || e.statusCode != 401)
+        if (!(e instanceof ModrinthServerError))
             throw e
         console.error(e.message)
         continue
