@@ -30,6 +30,7 @@ const projects = await client.labrinth.users_v2.getProjects(username)
 
 const projectVersions = (await Promise.all(projects.map(project => client.labrinth.versions_v2.getProjectVersions(project.id, {
     game_versions: [currentVersion],
+    include_changelog: false,
 }))))
     .values()
     .flatMap(versions => {
