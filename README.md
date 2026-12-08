@@ -35,6 +35,7 @@ modrinth-bump ThePotatoArchivist 26.4 26.4.1
 
 ## Limitations
 
+- By design, only bumps the latest version available for each loader
 - Only works for projects you are an owner/collaborator of
     - You can put someone else's username if you have version write permissions
 - If you have more than 150 projects, you may exceed the Modrinth API ratelimit
