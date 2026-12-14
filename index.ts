@@ -4,22 +4,41 @@ import { configDotenv } from 'dotenv'
 import { AuthFeature, GenericModrinthClient, ModrinthApiError, ModrinthServerError, type Labrinth } from '@modrinth/api-client'
 import path from 'path'
 import { realpathSync } from 'fs'
+import getopts from 'getopts'
 
 configDotenv({ quiet: true })
 configDotenv({ quiet: true, path: path.join(path.dirname(realpathSync(process.argv[1])), '.env') })
-const token = process.env.MODRINTH_TOKEN
-const username = process.argv[2]
-const currentVersion = process.argv[3]
-const newVersion = process.argv[4]
 
-if (token === undefined) {
-    console.error('Missing token, please provide in environment variable MODRINTH_TOKEN')
-    process.exit(2)
+const options = getopts(process.argv.slice(2), {
+    alias: {
+        token: ['t'],
+        skip: ['s'],
+        help: ['h'],
+    },
+    boolean: ['help'],
+    string: ['token', 'skip'],
+    default: {
+        token: null,
+        skip: [],
+    }
+}) as {
+    _: string[],
+    token: string | null,
+    skip: string | string[],
+    help: boolean,
 }
 
-if (username === undefined || currentVersion === undefined || newVersion === undefined || process.argv.length != 5) {
-    console.error('Usage: modrinth-bump [username] [current version] [new version]')
+const { _: [username, currentVersion, newVersion], skip, help, token = process.env.MODRINTH_TOKEN } = options
+const skipList = typeof skip === 'string' ? [skip] : skip
+
+if (help || username === undefined || currentVersion === undefined || newVersion === undefined) {
+    console.error('Usage: modrinth-bump [username] [current version] [new version] --token=[token] --skip=[project]')
     process.exit(1)
+}
+
+if (token === undefined) {
+    console.error('Missing token, please provide with --token or environment variable MODRINTH_TOKEN')
+    process.exit(2)
 }
 
 const client = new GenericModrinthClient({
@@ -30,7 +49,7 @@ const client = new GenericModrinthClient({
 
 const projects = await client.labrinth.users_v2.getProjects(username)
 
-const validProjects = projects.filter(project => project.project_type !== 'modpack')
+const validProjects = projects.filter(project => project.project_type !== 'modpack' && !skipList.includes(project.slug) && !skipList.includes(project.id))
 
 const projectVersions = await Promise.all(validProjects.map(project => 
     client.labrinth.versions_v2.getProjectVersions(project.id, {
