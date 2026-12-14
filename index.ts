@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { configDotenv } from 'dotenv'
-import { AuthFeature, GenericModrinthClient, ModrinthServerError, type Labrinth } from '@modrinth/api-client'
+import { AuthFeature, GenericModrinthClient, ModrinthApiError, ModrinthServerError, type Labrinth } from '@modrinth/api-client'
 import path from 'path'
 import { realpathSync } from 'fs'
 
@@ -59,7 +59,7 @@ for (const version of selectedVersions) {
             game_versions: [...version.game_versions, newVersion]
         })
     } catch(e) {
-        if (!(e instanceof ModrinthServerError))
+        if (!(e instanceof ModrinthServerError) && !(e instanceof ModrinthApiError))
             throw e
         console.error(e.message)
         continue
