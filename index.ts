@@ -24,6 +24,7 @@ if (username === undefined || currentVersion === undefined || newVersion === und
 
 const client = new GenericModrinthClient({
 	userAgent: 'ThePotatoArchivist/modrinth-bump/1.0.0',
+    // labrinthBaseUrl: 'https://staging-api.modrinth.com/',
 	features: [new AuthFeature({ token })],
 })
 
