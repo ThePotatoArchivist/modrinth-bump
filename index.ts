@@ -29,12 +29,16 @@ const client = new GenericModrinthClient({
 
 const projects = await client.labrinth.users_v2.getProjects(username)
 
-const projectVersions = (await Promise.all(projects.map(project => 
+const validProjects = projects.filter(project => project.project_type !== 'modpack')
+
+const projectVersions = await Promise.all(validProjects.map(project => 
     client.labrinth.versions_v2.getProjectVersions(project.id, {
         game_versions: [currentVersion],
         include_changelog: false,
     })
-)))
+))
+
+const selectedVersions = projectVersions
     .values()
     .flatMap(versions => {
         var byLoader: Record<string, Labrinth.Versions.v2.Version> = {}
@@ -44,10 +48,11 @@ const projectVersions = (await Promise.all(projects.map(project =>
                     byLoader[loader] = version
         return new Set(Object.values(byLoader))
     })
+    .filter(version => !version.game_versions.includes(newVersion))
     .toArray()
 
 let count = 0
-for (const version of projectVersions) {
+for (const version of selectedVersions) {
     console.log(`Bumping ${version.name}`)
     try {
         await client.labrinth.versions_v3.modifyVersion(version.id, {
