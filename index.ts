@@ -28,10 +28,10 @@ const options = getopts(process.argv.slice(2), {
     help: boolean,
 }
 
-const { _: [username, currentVersion, newVersion], skip, help, token = process.env.MODRINTH_TOKEN } = options
+const { _: [username, currentVersion, newVersion, ...remainder], skip, help, token = process.env.MODRINTH_TOKEN } = options
 const skipList = typeof skip === 'string' ? [skip] : skip
 
-if (help || username === undefined || currentVersion === undefined || newVersion === undefined) {
+if (help || username === undefined || currentVersion === undefined || newVersion === undefined || remainder.length > 0) {
     console.error('Usage: modrinth-bump [username] [current version] [new version] --token=[token] --skip=[project]')
     process.exit(1)
 }
