@@ -15,6 +15,10 @@ npm install --production
 npm link
 ```
 
+### Updates
+
+To update, simply `git pull`, then `npm install` again.
+
 ## Usage
 
 ```
